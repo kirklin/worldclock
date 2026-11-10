@@ -5,6 +5,7 @@ edition = "2024"
 description = "A macOS menu bar clock that shows the time in a city you choose"
 
 [dependencies]
+futures = "0.3.34"
 objc2 = "0.6.5"
 objc2-app-kit = "0.3.2"
 objc2-foundation = "0.3.2"
