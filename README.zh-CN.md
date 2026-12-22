@@ -23,7 +23,17 @@ World Clock 是一个 macOS 菜单栏应用，给跨时区工作的人用。它�
 
 ## 安装
 
-现在还没有可下载的安装包，需要自己构建。准备好 macOS 13 或更高版本、最新稳定版 Rust、Node.js 22.18 或更高版本，以及 Xcode 26 或更高版本。
+需要 Apple 芯片的 Mac 和 macOS 13 或更高版本。
+
+```bash
+brew install --cask kirklin/tap/worldclock
+```
+
+应用没有经过 Apple 公证，因为公证需要付费的开发者账号。Homebrew 安装后会去掉隔离标记，所以打开时不会被 macOS 拦住。如果你不想这样，可以自己构建。
+
+### 从源代码构建
+
+需要最新稳定版 Rust、Node.js 22.18 或更高版本，以及 Xcode 26 或更高版本。
 
 ```bash
 git clone https://github.com/kirklin/worldclock.git

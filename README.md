@@ -23,7 +23,17 @@ The app is in English or Chinese, following your system language.
 
 ## Install
 
-There is no download yet, so build it yourself. You need macOS 13 or later, the latest stable Rust, Node.js 22.18 or later, and Xcode 26 or later.
+You need a Mac with Apple silicon and macOS 13 or later.
+
+```bash
+brew install --cask kirklin/tap/worldclock
+```
+
+The app is not notarized by Apple, because that needs a paid developer account. The Homebrew cask removes the quarantine flag after installing, so macOS opens the app without a warning. If you would rather not rely on that, build it yourself.
+
+### Build from source
+
+You need the latest stable Rust, Node.js 22.18 or later, and Xcode 26 or later.
 
 ```bash
 git clone https://github.com/kirklin/worldclock.git
