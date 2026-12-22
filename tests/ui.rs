@@ -2,20 +2,20 @@ use std::path::{Path, PathBuf};
 use std::ptr::NonNull;
 use std::time::Duration;
 
-use gpui::{
-    App, AppContext, Application, AsyncApp, Bounds, Keystroke, Pixels, Window, point, px,
-};
+use gpui::{App, AppContext, AsyncApp, Bounds, Keystroke, Modifiers, Pixels, Window, point, px};
 use objc2::rc::Retained;
-use objc2::{AnyThread, MainThreadMarker, Message};
+use objc2::runtime::AnyObject;
+use objc2::{AnyThread, MainThreadMarker, Message, msg_send};
 use objc2_app_kit::{
     NSAppearance, NSAppearanceNameAqua, NSAppearanceNameDarkAqua, NSApplication,
     NSBitmapImageFileType, NSBitmapImageRep, NSEvent, NSEventModifierFlags, NSEventType,
-    NSStatusBarButton, NSView,
+    NSStatusBarButton, NSView, NSWindow, NSWorkspace,
 };
 use objc2_core_foundation::{CFRetained, CGPoint, CGRect, CGSize};
 use objc2_core_graphics::CGImage;
-use objc2_foundation::{NSDictionary, NSPoint, NSProcessInfo};
+use objc2_foundation::{NSArray, NSDictionary, NSPoint, NSProcessInfo, NSString};
 use worldclock::app::{self, AppState};
+use worldclock::hotkey::Hotkey;
 use worldclock::panel;
 use worldclock::settings::{self, Clock, Settings};
 use worldclock::system::{self, Language};
@@ -32,11 +32,6 @@ unsafe extern "C" {
 }
 
 const ON_SCREEN_ONLY: u32 = 1;
-const FIRST_CLOCK_TOP: f32 = 66.;
-const CLOCK_ROW: f32 = 46.;
-const MENU_ROW: f32 = 24.;
-const SEPARATOR: f32 = 11.;
-
 fn capture(rect: Bounds<Pixels>, path: &Path) {
     let rect = CGRect {
         origin: CGPoint {
@@ -58,52 +53,51 @@ fn capture(rect: Bounds<Pixels>, path: &Path) {
     std::fs::write(path, png.to_vec()).expect("cannot write screenshot");
 }
 
-fn clock(zone: &str, zh: &str, en: &str) -> Clock {
-    Clock {
-        zone: zone.into(),
-        zh: zh.into(),
-        en: en.into(),
-    }
-}
-
 async fn wait(cx: &mut AsyncApp, milliseconds: u64) {
     cx.background_executor()
         .timer(Duration::from_millis(milliseconds))
         .await;
 }
 
+#[track_caller]
 fn with_panel<R>(cx: &mut AsyncApp, update: impl FnOnce(&mut Window, &mut App) -> R) -> R {
     let panel = cx
         .update(|cx| app::panel_window(cx))
-        .unwrap()
-        .expect("panel is not open");
+        .unwrap_or_else(|| {
+            let front = NSWorkspace::sharedWorkspace().frontmostApplication();
+            let front = front.and_then(|front| front.localizedName());
+            panic!("panel is not open, the front application is {front:?}")
+        });
     cx.update_window(panel.into(), |_, window, cx| update(window, cx))
         .unwrap()
 }
 
 fn settings(cx: &mut AsyncApp) -> Settings {
     cx.update(|cx| cx.global::<AppState>().settings.clone())
-        .unwrap()
 }
 
 fn title(cx: &mut AsyncApp) -> Option<String> {
-    cx.update(|cx| app::menu_bar_title(cx)).unwrap()
+    cx.update(|cx| app::menu_bar_title(cx))
 }
 
-fn key(cx: &mut AsyncApp, keystroke: &str) {
+fn key(cx: &mut AsyncApp, keystroke: &'static str) {
     let keystroke = Keystroke::parse(keystroke).unwrap();
     with_panel(cx, |window, cx| {
         assert!(window.dispatch_keystroke(keystroke, cx));
     });
 }
 
-fn send_mouse_event(kind: NSEventType, x: f32, y: f32) {
+fn panel_view() -> Retained<NSWindow> {
     let mtm = MainThreadMarker::new().unwrap();
-    let window = NSApplication::sharedApplication(mtm)
+    NSApplication::sharedApplication(mtm)
         .windows()
         .iter()
         .find(|window| window.isVisible() && window.frame().size.width == panel::WIDTH as f64)
-        .expect("panel window is not on screen");
+        .expect("panel window is not on screen")
+}
+
+fn send_mouse_event(kind: NSEventType, x: f32, y: f32) {
+    let window = panel_view();
     let location = NSPoint {
         x: x as f64,
         y: window.frame().size.height - y as f64,
@@ -122,11 +116,28 @@ fn send_mouse_event(kind: NSEventType, x: f32, y: f32) {
     .expect("cannot create mouse event");
     if kind == NSEventType::MouseMoved {
         window
-            .firstResponder()
-            .expect("panel has no first responder")
-            .mouseMoved(&event);
+            .contentView()
+            .expect("panel has no content")
+            .subviews()
+            .iter()
+            .for_each(|view| view.mouseMoved(&event));
     } else {
         window.sendEvent(&event);
+    }
+}
+
+fn read_aloud(element: &AnyObject, spoken: &mut Vec<String>) {
+    unsafe {
+        let title: Option<Retained<NSString>> = msg_send![element, accessibilityTitle];
+        let role: Option<Retained<NSString>> = msg_send![element, accessibilityRole];
+        if let Some(role) = role {
+            spoken.push(format!("{role}: {}", title.unwrap_or_default()));
+        }
+        let children: Option<Retained<NSArray<AnyObject>>> =
+            msg_send![element, accessibilityChildren];
+        for child in children.iter().flat_map(|children| children.iter()) {
+            read_aloud(&child, spoken);
+        }
     }
 }
 
@@ -162,6 +173,7 @@ async fn click(cx: &mut AsyncApp, x: f32, y: f32) {
     wait(cx, 300).await;
 }
 
+#[track_caller]
 fn panel_bounds(cx: &mut AsyncApp) -> Bounds<Pixels> {
     with_panel(cx, |window, _| window.bounds())
 }
@@ -191,166 +203,146 @@ fn set_appearance(dark: bool) {
 
 async fn scenario(cx: &mut AsyncApp, directory: PathBuf) {
     let language = Language::current();
-    wait(cx, 800).await;
+    wait(cx, 600).await;
 
-    let expected = describe::menu_bar_title(&settings(cx), language, system::unix_now());
+    let expected =
+        describe::menu_bar_title(&settings(cx), language, system::unix_now(), usize::MAX);
     assert_eq!(title(cx), expected);
     let tokyo = match language {
         Language::Chinese => "东京 ",
         Language::English => "Tokyo ",
     };
     assert!(title(cx).unwrap().starts_with(tokyo));
-    let screen = cx
-        .update(|cx| cx.primary_display().unwrap().bounds())
-        .unwrap();
-    let menu_bar = Bounds::from_corners(
-        point(screen.right() - px(700.), px(0.)),
-        point(screen.right(), px(40.)),
-    );
-    capture(menu_bar, &directory.join("01-menu-bar.png"));
+    let screen = cx.update(|cx| cx.primary_display().unwrap().bounds());
 
+    let was_in_menu_bar = cx.update(|cx| cx.global::<AppState>().is_in_menu_bar());
     click_status_item();
-    wait(cx, 800).await;
+    wait(cx, 700).await;
     let bounds = panel_bounds(cx);
     assert_eq!(bounds.size.width, px(panel::WIDTH));
-    assert_eq!(bounds.size.height, px(panel::height(3, None, false)));
     assert!(bounds.right() <= screen.right() - px(8.));
     let top = bounds.top();
     with_panel(cx, |window, _| assert!(window.is_window_active()));
-    capture_panel(cx, &directory, "02-panel.png");
 
     for dark in [true, false] {
         set_appearance(dark);
-        wait(cx, 600).await;
-        let name = if dark { "03-panel-dark.png" } else { "04-panel-light.png" };
+        wait(cx, 500).await;
+        let name = if dark { "dark.png" } else { "light.png" };
         capture_panel(cx, &directory, name);
     }
     cx.update(|_| {
         let mtm = MainThreadMarker::new().unwrap();
         NSApplication::sharedApplication(mtm).setAppearance(None);
-    })
-    .unwrap();
+    });
+
+    let content = panel_view().contentView().expect("panel has no content");
+    read_aloud(&content, &mut Vec::new());
+    wait(cx, 500).await;
+    let mut spoken = Vec::new();
+    read_aloud(&content, &mut spoken);
+    std::fs::write(directory.join("spoken.txt"), spoken.join("\n")).unwrap();
+    for role in ["AXSlider", "AXCheckBox", "AXButton", "AXTextField"] {
+        assert!(
+            spoken.iter().any(|line| line.starts_with(role)),
+            "no {role} among {spoken:#?}"
+        );
+    }
 
     for character in ["s", "a", "n", "space", "f"] {
         key(cx, character);
     }
-    wait(cx, 500).await;
-    let bounds = panel_bounds(cx);
-    assert_eq!(bounds.top(), top);
-    assert!(bounds.size.height < px(panel::height(3, None, false)));
-    capture_panel(cx, &directory, "05-search.png");
-
+    wait(cx, 400).await;
+    let searching = panel_bounds(cx);
+    assert_eq!(searching.top(), top);
+    assert!(searching.size.height < bounds.size.height);
+    capture_panel(cx, &directory, "search.png");
     key(cx, "enter");
-    wait(cx, 500).await;
+    wait(cx, 400).await;
     let current = settings(cx);
-    assert_eq!(current.clocks.len(), 4);
-    assert_eq!(current.pinned_clock().unwrap().en, "San Francisco");
-    assert_eq!(panel_bounds(cx).size.height, px(panel::height(4, None, false)));
-    assert_eq!(panel_bounds(cx).top(), top);
-    capture_panel(cx, &directory, "06-added.png");
+    assert_eq!(current.clocks.last().unwrap().en, "San Francisco");
+    let grown = panel_bounds(cx);
+    assert_eq!(grown.top(), top);
+    assert_eq!(grown.size.height, bounds.size.height + px(panel::CLOCK_ROW_HEIGHT));
 
-    for character in ["x", "q", "z", "x"] {
-        key(cx, character);
-    }
-    wait(cx, 400).await;
-    capture_panel(cx, &directory, "07-no-results.png");
-    key(cx, "escape");
-    wait(cx, 400).await;
-    assert!(cx.update(|cx| app::panel_window(cx).is_some()).unwrap());
-
-    for character in ["l", "o", "n"] {
-        key(cx, character);
-    }
-    wait(cx, 300).await;
-    key(cx, "down");
-    key(cx, "up");
-    wait(cx, 300).await;
-    capture_panel(cx, &directory, "08-search-added.png");
-    key(cx, "escape");
-    wait(cx, 300).await;
-
-    let row = |index: usize| FIRST_CLOCK_TOP + CLOCK_ROW * index as f32 + CLOCK_ROW / 2.;
-    click(cx, 100., row(3)).await;
-    assert_eq!(settings(cx).pinned_clock().unwrap().en, "Tokyo");
-    assert!(title(cx).unwrap().starts_with(tokyo));
-
-    let options_top = FIRST_CLOCK_TOP + CLOCK_ROW * 4. + SEPARATOR;
-    let option = |index: usize| options_top + MENU_ROW * index as f32 + MENU_ROW / 2.;
-    click(cx, 100., option(2)).await;
-    assert!(settings(cx).show_seconds);
-    assert_eq!(title(cx).unwrap().matches(':').count(), 2);
-    click(cx, 100., option(0)).await;
-    assert!(!settings(cx).show_city);
-    assert!(!title(cx).unwrap().starts_with(tokyo));
-    click(cx, 100., option(1)).await;
-    assert!(settings(cx).show_weekday);
-    click(cx, 100., option(3)).await;
-    assert!(!settings(cx).use_24_hour);
-    move_mouse(100., option(3));
-    wait(cx, 300).await;
-    capture_panel(cx, &directory, "09-options.png");
-    capture(menu_bar, &directory.join("10-menu-bar-options.png"));
-    wait(cx, 1100).await;
+    let first_row = panel::PADDING + panel::FIELD_HEIGHT + 4. + panel::SECTION_HEADER_HEIGHT + 20.;
+    click(cx, 100., first_row).await;
+    wait(cx, 1000).await;
+    capture_panel(cx, &directory, "hover.png");
+    let current = settings(cx);
+    assert_eq!(current.menu_bar_clocks(system::unix_now()).count(), 2);
+    let (shown, in_menu_bar) = cx.update(|cx| {
+        let state = cx.global::<AppState>();
+        (
+            state.menu_bar_shortage().unwrap_or(usize::MAX),
+            state.is_in_menu_bar(),
+        )
+    });
+    println!("menu bar has room for {shown} clocks");
     assert_eq!(
         title(cx),
-        describe::menu_bar_title(&settings(cx), language, system::unix_now())
+        describe::menu_bar_title(&current, language, system::unix_now(), shown)
     );
-    for index in 0..4 {
-        click(cx, 100., option(index)).await;
-    }
-    let current = settings(cx);
-    assert!(current.show_city && !current.show_weekday);
-    assert!(!current.show_seconds && current.use_24_hour);
-
-    move_mouse(279., row(2));
-    wait(cx, 300).await;
-    capture_panel(cx, &directory, "11-row-hover.png");
-    click(cx, 279., row(2)).await;
-    let current = settings(cx);
-    assert_eq!(current.clocks.len(), 3);
-    assert!(current.clocks.iter().all(|clock| clock.en != "London"));
-    assert_eq!(current.pinned_clock().unwrap().en, "Tokyo");
-    assert_eq!(panel_bounds(cx).size.height, px(panel::height(3, None, false)));
-    assert_eq!(panel_bounds(cx).top(), top);
-
-    for _ in 0..3 {
-        click(cx, 279., row(0)).await;
-    }
-    assert!(settings(cx).clocks.is_empty());
-    assert_eq!(title(cx), None);
-    capture_panel(cx, &directory, "12-empty.png");
-    capture(menu_bar, &directory.join("13-menu-bar-empty.png"));
-
-    assert_eq!(settings::load().unwrap(), settings(cx));
+    assert!(in_menu_bar || !was_in_menu_bar, "the clocks pushed the item out of the menu bar");
+    assert_eq!(settings::load(&settings::path()).unwrap(), current);
 
     key(cx, "escape");
     wait(cx, 100).await;
-    assert!(cx.update(|cx| app::panel_window(cx).is_none()).unwrap());
-
+    assert!(!is_open(cx));
     click_status_item();
     wait(cx, 50).await;
-    assert!(
-        cx.update(|cx| app::panel_window(cx).is_none()).unwrap(),
-        "panel reopened right after closing"
-    );
+    assert!(!is_open(cx), "panel reopened right after closing");
     wait(cx, 300).await;
     click_status_item();
-    wait(cx, 500).await;
-    assert!(cx.update(|cx| app::panel_window(cx).is_some()).unwrap());
+    wait(cx, 400).await;
+    assert!(is_open(cx));
     click_status_item();
-    wait(cx, 100).await;
-    assert!(cx.update(|cx| app::panel_window(cx).is_none()).unwrap());
+    wait(cx, 400).await;
+    assert!(!is_open(cx));
 
-    wait(cx, 300).await;
+    let modifiers = Modifiers {
+        control: true,
+        alt: true,
+        shift: true,
+        platform: true,
+        ..Default::default()
+    };
+    const F19: u32 = 80;
+    let hotkey = Hotkey::new(F19, "f19", &modifiers).unwrap();
+    cx.update(|cx| app::set_hotkey(cx, Some(hotkey)));
+    assert!(!cx.update(|cx| cx.global::<AppState>().hotkey_taken));
+    cx.update(|cx| app::set_hotkey(cx, None));
+
     click_status_item();
-    wait(cx, 500).await;
-    assert!(cx.update(|cx| app::panel_window(cx).is_some()).unwrap());
+    wait(cx, 400).await;
+    key(cx, "cmd-,");
+    wait(cx, 700).await;
+    assert!(!is_open(cx), "panel stayed open behind the settings");
+    let preferences = cx
+        .update(|cx| app::preferences_window(cx))
+        .expect("settings are not open");
+    let bounds = cx
+        .update_window(preferences.into(), |_, window, _| {
+            assert!(window.is_window_active());
+            window.bounds()
+        })
+        .unwrap();
+    capture(bounds, &directory.join("settings.png"));
+    cx.update_window(preferences.into(), |_, window, cx| {
+        window.dispatch_keystroke(Keystroke::parse("cmd-w").unwrap(), cx)
+    })
+    .unwrap();
+    wait(cx, 300).await;
+
+    click_status_item();
+    wait(cx, 400).await;
+    assert!(is_open(cx));
     NSApplication::sharedApplication(MainThreadMarker::new().unwrap()).deactivate();
-    wait(cx, 500).await;
-    assert!(
-        cx.update(|cx| app::panel_window(cx).is_none()).unwrap(),
-        "panel stayed open after the application lost focus"
-    );
+    wait(cx, 400).await;
+    assert!(!is_open(cx), "panel stayed open after the application lost focus");
+}
+
+fn is_open(cx: &mut AsyncApp) -> bool {
+    cx.update(|cx| app::panel_window(cx).is_some())
 }
 
 fn main() {
@@ -362,20 +354,20 @@ fn main() {
     std::fs::create_dir_all(&home).unwrap();
     unsafe { std::env::set_var("HOME", &home) };
 
-    let mut initial = Settings::initial(clock("Asia/Tokyo", "东京", "Tokyo"), true);
-    initial.add_and_pin(clock("Europe/London", "伦敦", "London"));
-    initial.add_and_pin(clock("America/Los_Angeles", "洛杉矶", "Los Angeles"));
-    initial.pin(0);
-    settings::save(&initial);
+    let tokyo = Clock::new("Asia/Tokyo", "东京", "Tokyo", Some("JP"));
+    let mut initial = Settings::initial(tokyo, true);
+    initial.add(Clock::new("Europe/London", "伦敦", "London", Some("GB")));
+    initial.add(Clock::new("America/Los_Angeles", "洛杉矶", "Los Angeles", Some("US")));
+    settings::save(&settings::path(), &initial).unwrap();
 
-    Application::new()
+    gpui_platform::application()
         .with_assets(assets::Assets)
         .run(move |cx: &mut App| {
             app::init(cx);
             cx.spawn(async move |cx| {
                 scenario(cx, directory.clone()).await;
                 println!("ui scenario passed, screenshots in {}", directory.display());
-                cx.update(|cx| cx.quit()).unwrap();
+                cx.update(|cx| cx.quit());
             })
             .detach();
         });

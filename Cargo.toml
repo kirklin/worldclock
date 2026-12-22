@@ -1,13 +1,16 @@
 [package]
 name = "worldclock"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
+authors = ["Kirk Lin"]
+repository = "https://github.com/kirklin/worldclock"
 description = "A macOS menu bar clock that shows the time in a city you choose"
 
 [dependencies]
 anyhow = "1.0.104"
 futures = "0.3.34"
-gpui = { version = "0.2.2", features = ["runtime_shaders"] }
+gpui = { package = "gpui-pre", version = "=0.3.13" }
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.13", features = ["font-kit", "runtime_shaders"] }
 objc2 = "0.6.5"
 objc2-app-kit = "0.3.2"
 objc2-foundation = "0.3.2"
@@ -17,9 +20,21 @@ serde_json = "1.0.154"
 unicode-segmentation = "1.13.3"
 
 [dev-dependencies]
+gpui = { package = "gpui-pre", version = "=0.3.13", features = ["test-support"] }
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.13", features = ["test-support"] }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
 objc2-core-foundation = "0.3.2"
 objc2-core-graphics = "0.3.2"
 
 [[test]]
 name = "ui"
 harness = false
+
+[[test]]
+name = "panel"
+harness = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

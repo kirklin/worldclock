@@ -1,200 +1,270 @@
-use std::collections::HashSet;
+use std::collections::HashMap;
 
 use crate::settings::Clock;
 use crate::system::{self, Language};
 
-const EXTRA_CITIES: &[(&str, &str, &str)] = &[
-    ("北京", "Beijing", "Asia/Shanghai"),
-    ("广州", "Guangzhou", "Asia/Shanghai"),
-    ("深圳", "Shenzhen", "Asia/Shanghai"),
-    ("杭州", "Hangzhou", "Asia/Shanghai"),
-    ("成都", "Chengdu", "Asia/Shanghai"),
-    ("重庆", "Chongqing", "Asia/Shanghai"),
-    ("武汉", "Wuhan", "Asia/Shanghai"),
-    ("西安", "Xi'an", "Asia/Shanghai"),
-    ("南京", "Nanjing", "Asia/Shanghai"),
-    ("天津", "Tianjin", "Asia/Shanghai"),
-    ("苏州", "Suzhou", "Asia/Shanghai"),
-    ("厦门", "Xiamen", "Asia/Shanghai"),
-    ("青岛", "Qingdao", "Asia/Shanghai"),
-    ("长沙", "Changsha", "Asia/Shanghai"),
-    ("郑州", "Zhengzhou", "Asia/Shanghai"),
-    ("昆明", "Kunming", "Asia/Shanghai"),
-    ("三亚", "Sanya", "Asia/Shanghai"),
-    ("哈尔滨", "Harbin", "Asia/Shanghai"),
-    ("拉萨", "Lhasa", "Asia/Shanghai"),
-    ("高雄", "Kaohsiung", "Asia/Taipei"),
-    ("大阪", "Osaka", "Asia/Tokyo"),
-    ("京都", "Kyoto", "Asia/Tokyo"),
-    ("名古屋", "Nagoya", "Asia/Tokyo"),
-    ("福冈", "Fukuoka", "Asia/Tokyo"),
-    ("札幌", "Sapporo", "Asia/Tokyo"),
-    ("冲绳", "Okinawa", "Asia/Tokyo"),
-    ("釜山", "Busan", "Asia/Seoul"),
-    ("济州", "Jeju", "Asia/Seoul"),
-    ("河内", "Hanoi", "Asia/Bangkok"),
-    ("清迈", "Chiang Mai", "Asia/Bangkok"),
-    ("普吉", "Phuket", "Asia/Bangkok"),
-    ("岘港", "Da Nang", "Asia/Ho_Chi_Minh"),
-    ("巴厘岛", "Bali", "Asia/Makassar"),
-    ("槟城", "Penang", "Asia/Kuala_Lumpur"),
-    ("宿务", "Cebu", "Asia/Manila"),
-    ("孟买", "Mumbai", "Asia/Calcutta"),
-    ("新德里", "New Delhi", "Asia/Calcutta"),
-    ("班加罗尔", "Bengaluru", "Asia/Calcutta"),
-    ("海得拉巴", "Hyderabad", "Asia/Calcutta"),
-    ("金奈", "Chennai", "Asia/Calcutta"),
-    ("伊斯兰堡", "Islamabad", "Asia/Karachi"),
-    ("阿布扎比", "Abu Dhabi", "Asia/Dubai"),
-    ("多哈", "Doha", "Asia/Qatar"),
-    ("麦加", "Mecca", "Asia/Riyadh"),
-    ("特拉维夫", "Tel Aviv", "Asia/Jerusalem"),
-    ("安卡拉", "Ankara", "Europe/Istanbul"),
-    ("圣彼得堡", "Saint Petersburg", "Europe/Moscow"),
-    ("曼彻斯特", "Manchester", "Europe/London"),
-    ("爱丁堡", "Edinburgh", "Europe/London"),
-    ("剑桥", "Cambridge", "Europe/London"),
-    ("牛津", "Oxford", "Europe/London"),
-    ("慕尼黑", "Munich", "Europe/Berlin"),
-    ("法兰克福", "Frankfurt", "Europe/Berlin"),
-    ("汉堡", "Hamburg", "Europe/Berlin"),
-    ("科隆", "Cologne", "Europe/Berlin"),
-    ("日内瓦", "Geneva", "Europe/Zurich"),
-    ("米兰", "Milan", "Europe/Rome"),
-    ("威尼斯", "Venice", "Europe/Rome"),
-    ("佛罗伦萨", "Florence", "Europe/Rome"),
-    ("巴塞罗那", "Barcelona", "Europe/Madrid"),
-    ("里昂", "Lyon", "Europe/Paris"),
-    ("尼斯", "Nice", "Europe/Paris"),
-    ("鹿特丹", "Rotterdam", "Europe/Amsterdam"),
-    ("波尔图", "Porto", "Europe/Lisbon"),
-    ("开普敦", "Cape Town", "Africa/Johannesburg"),
-    ("旧金山", "San Francisco", "America/Los_Angeles"),
-    ("圣何塞", "San Jose", "America/Los_Angeles"),
-    ("库比蒂诺", "Cupertino", "America/Los_Angeles"),
-    ("西雅图", "Seattle", "America/Los_Angeles"),
-    ("圣迭戈", "San Diego", "America/Los_Angeles"),
-    ("拉斯维加斯", "Las Vegas", "America/Los_Angeles"),
-    ("波特兰", "Portland", "America/Los_Angeles"),
-    ("盐湖城", "Salt Lake City", "America/Denver"),
-    ("休斯敦", "Houston", "America/Chicago"),
-    ("达拉斯", "Dallas", "America/Chicago"),
-    ("奥斯汀", "Austin", "America/Chicago"),
-    ("新奥尔良", "New Orleans", "America/Chicago"),
-    ("明尼阿波利斯", "Minneapolis", "America/Chicago"),
-    ("华盛顿", "Washington, D.C.", "America/New_York"),
-    ("波士顿", "Boston", "America/New_York"),
-    ("费城", "Philadelphia", "America/New_York"),
-    ("迈阿密", "Miami", "America/New_York"),
-    ("亚特兰大", "Atlanta", "America/New_York"),
-    ("奥兰多", "Orlando", "America/New_York"),
-    ("匹兹堡", "Pittsburgh", "America/New_York"),
-    ("渥太华", "Ottawa", "America/Toronto"),
-    ("蒙特利尔", "Montreal", "America/Toronto"),
-    ("卡尔加里", "Calgary", "America/Edmonton"),
-    ("坎昆", "Cancún", "America/Cancun"),
-    ("里约热内卢", "Rio de Janeiro", "America/Sao_Paulo"),
-    ("巴西利亚", "Brasília", "America/Sao_Paulo"),
-    ("堪培拉", "Canberra", "Australia/Sydney"),
-    ("黄金海岸", "Gold Coast", "Australia/Brisbane"),
-    ("惠灵顿", "Wellington", "Pacific/Auckland"),
-    ("皇后镇", "Queenstown", "Pacific/Auckland"),
-    ("协调世界时", "UTC", "UTC"),
+const CITIES: &str = include_str!("../assets/cities.txt");
+const PLACE_SUFFIXES: [char; 5] = ['市', '都', '府', '省', '县'];
+const COUNTRY_ALIASES: &[(&str, &[&str])] = &[
+    ("AE", &["uae", "阿联酋"]),
+    ("CN", &["china", "中国", "prc"]),
+    ("CZ", &["czech", "捷克"]),
+    ("GB", &["uk", "england", "britain", "英格兰"]),
+    ("KR", &["korea", "南韩"]),
+    ("NL", &["holland"]),
+    ("NZ", &["纽西兰"]),
+    ("US", &["usa", "america", "united states of america"]),
 ];
 
-pub struct City {
-    pub clock: Clock,
-    zh_key: String,
-    en_key: String,
-    zone_key: String,
+struct City {
+    clock: Clock,
+    major: bool,
+    zh: String,
+    en: String,
+    zone: String,
+    pinyin: String,
+    initials: String,
+    aliases: Vec<String>,
+}
+
+fn key(text: &str) -> String {
+    system::fold(&system::simplified(text.trim()))
+        .replace('_', " ")
+        .replace(['\'', '’', '.'], "")
 }
 
 impl City {
-    fn new(zh: String, en: String, zone: String) -> Self {
+    fn new(clock: Clock) -> Self {
+        let pinyin = system::pinyin(&clock.zh);
         Self {
-            zh_key: system::fold(&zh),
-            en_key: system::fold(&en),
-            zone_key: system::fold(&zone).replace('_', " "),
-            clock: Clock { zone, zh, en },
+            major: false,
+            zh: key(&clock.zh),
+            en: key(&clock.en),
+            zone: key(&clock.zone),
+            initials: pinyin
+                .split_whitespace()
+                .filter_map(|syllable| syllable.chars().next())
+                .collect(),
+            pinyin: pinyin.split_whitespace().collect(),
+            aliases: Vec::new(),
+            clock,
         }
     }
 
-    fn rank(&self, query: &str) -> Option<u8> {
-        [&self.zh_key, &self.en_key]
-            .into_iter()
-            .filter_map(|key| {
-                if key.starts_with(query) {
-                    Some(0)
-                } else if key
-                    .split(|c: char| !c.is_alphanumeric())
-                    .any(|word| word.starts_with(query))
-                {
-                    Some(1)
-                } else if key.contains(query) {
-                    Some(2)
-                } else {
-                    None
-                }
-            })
-            .min()
-            .or_else(|| self.zone_key.contains(query).then_some(3))
+    fn rank(&self, query: &str, countries: &HashMap<String, Vec<String>>) -> Option<u8> {
+        let names = [&self.zh, &self.en];
+        let compact = query.replace(' ', "");
+        if names.iter().any(|name| *name == query)
+            || self.aliases.iter().any(|alias| alias == query)
+        {
+            return Some(0);
+        }
+        if self.pinyin == compact {
+            return Some(1);
+        }
+        let country = self
+            .clock
+            .country
+            .as_ref()
+            .and_then(|country| countries.get(country));
+        if country.is_some_and(|names| names.iter().any(|name| name == query)) {
+            return Some(2);
+        }
+        if names.iter().any(|name| name.starts_with(query)) || self.pinyin.starts_with(&compact) {
+            return Some(3);
+        }
+        let mut words = self.en.split(|c: char| !c.is_alphanumeric());
+        if words.any(|word| word.starts_with(query)) || self.initials == compact {
+            return Some(4);
+        }
+        let long_enough = query.chars().count() > 1 || !query.is_ascii();
+        if !long_enough {
+            return None;
+        }
+        if self.aliases.iter().any(|alias| alias.starts_with(query)) {
+            return Some(5);
+        }
+        if country.is_some_and(|names| names.iter().any(|name| name.starts_with(query))) {
+            return Some(6);
+        }
+        if names.iter().any(|name| name.contains(query)) {
+            return Some(7);
+        }
+        let is_zone_city = self.zone.ends_with(&self.en);
+        (query.len() > 2 && self.zone.contains(query)).then_some(if is_zone_city { 8 } else { 9 })
     }
+}
+
+fn parse_offset(query: &str) -> Option<i64> {
+    let offset = query
+        .strip_prefix("utc")
+        .or_else(|| query.strip_prefix("gmt"))
+        .unwrap_or(query)
+        .trim_start();
+    let (sign, offset) = match offset.chars().next()? {
+        '+' => (1, &offset[1..]),
+        '-' => (-1, &offset[1..]),
+        '−' => (-1, &offset['−'.len_utf8()..]),
+        _ => return None,
+    };
+    let (hours, minutes) = match offset.trim().split_once(':') {
+        Some((hours, minutes)) => (hours, minutes.parse().ok()?),
+        None => (offset.trim(), 0),
+    };
+    let hours: i64 = hours.parse().ok()?;
+    (hours <= 14 && (0..60).contains(&minutes)).then_some(sign * (hours * 3600 + minutes * 60))
 }
 
 pub struct CityIndex {
     cities: Vec<City>,
+    countries: HashMap<String, Vec<String>>,
 }
 
 impl CityIndex {
     pub fn load() -> Self {
-        let known: HashSet<String> = system::known_zones().into_iter().collect();
+        let mut zone_countries = HashMap::new();
         let mut cities = Vec::new();
-        let mut zones: Vec<&String> = known.iter().filter(|zone| zone.contains('/')).collect();
-        zones.sort();
-        for zone in zones {
-            let zh = system::exemplar_city(zone, Language::Chinese);
-            let en = system::exemplar_city(zone, Language::English);
-            cities.push(City::new(zh, en, zone.clone()));
+        for (zone, country) in system::zones_with_country() {
+            let zh = system::exemplar_city(&zone, Language::Chinese);
+            let en = system::exemplar_city(&zone, Language::English);
+            cities.push(City::new(Clock::new(&zone, &zh, &en, country.as_deref())));
+            zone_countries.insert(zone, country);
         }
-        for (zh, en, zone) in EXTRA_CITIES {
-            assert!(
-                *zone == "UTC" || known.contains(*zone),
-                "extra city {en} uses unknown time zone {zone}"
-            );
-            let city = City::new(zh.to_string(), en.to_string(), zone.to_string());
-            let listed = cities.iter().any(|existing: &City| {
-                existing.clock.zone == city.clock.zone && existing.en_key == city.en_key
-            });
-            if !listed {
-                cities.push(city);
+
+        let mut zone = "";
+        let mut country = None;
+        for line in CITIES.lines() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
             }
+            if let Some(header) = line.strip_prefix('[').and_then(|line| line.strip_suffix(']')) {
+                let mut parts = header.split(' ');
+                zone = parts.next().unwrap_or_default();
+                country = parts
+                    .next()
+                    .map(str::to_string)
+                    .or_else(|| zone_countries.get(zone).cloned().flatten());
+                continue;
+            }
+            if !system::is_zone(zone) {
+                continue;
+            }
+            let (major, line) = match line.strip_prefix('*') {
+                Some(line) => (true, line),
+                None => (false, line),
+            };
+            let mut fields = line.split('|');
+            let (Some(zh), Some(en)) = (fields.next(), fields.next()) else {
+                continue;
+            };
+            let aliases = fields.next().unwrap_or_default();
+            let city = City::new(Clock::new(zone, zh, en, country.as_deref()));
+            let index = cities
+                .iter()
+                .position(|existing: &City| {
+                    existing.clock.zone == zone
+                        && (existing.en == city.en || existing.zh == city.zh)
+                })
+                .unwrap_or_else(|| {
+                    cities.push(city);
+                    cities.len() - 1
+                });
+            cities[index].major = major;
+            cities[index].aliases = aliases
+                .split(',')
+                .filter(|alias| !alias.is_empty())
+                .map(key)
+                .collect();
         }
-        Self { cities }
+
+        let mut countries: HashMap<String, Vec<String>> = HashMap::new();
+        for country in cities.iter().filter_map(|city| city.clock.country.as_ref()) {
+            countries.entry(country.clone()).or_insert_with(|| {
+                let aliases = COUNTRY_ALIASES
+                    .iter()
+                    .filter(|(code, _)| code == country)
+                    .flat_map(|(_, aliases)| aliases.iter().map(|alias| alias.to_string()));
+                [Language::Chinese, Language::English]
+                    .into_iter()
+                    .filter_map(|language| system::country_name(country, language))
+                    .flat_map(|name| [key(&name), system::pinyin(&name).replace(' ', "")])
+                    .chain([country.to_lowercase()])
+                    .chain(aliases)
+                    .collect()
+            });
+        }
+        Self { cities, countries }
     }
 
-    pub fn city_for_zone(&self, zone: &str) -> &Clock {
-        &self
-            .cities
+    pub fn city_for_zone(&self, zone: &str) -> Clock {
+        if let Some(city) = self.cities.iter().find(|city| city.clock.zone == zone) {
+            return city.clock.clone();
+        }
+        let en = system::exemplar_city(zone, Language::English);
+        if let Some(city) = self.cities.iter().find(|city| city.en == key(&en)) {
+            return Clock {
+                zone: zone.to_string(),
+                ..city.clock.clone()
+            };
+        }
+        if system::offset_seconds(zone, system::unix_now()) == 0
+            && let Some(city) = self.cities.iter().find(|city| city.clock.zone == "UTC")
+        {
+            return city.clock.clone();
+        }
+        let offset = |language| system::gmt_offset(zone, language, system::unix_now());
+        Clock::new(
+            zone,
+            &offset(Language::Chinese),
+            &offset(Language::English),
+            None,
+        )
+    }
+
+    pub fn country_of_zone(&self, zone: &str) -> Option<&str> {
+        self.cities
             .iter()
             .find(|city| city.clock.zone == zone)
-            .unwrap_or_else(|| panic!("no city for time zone {zone}"))
-            .clock
+            .and_then(|city| city.clock.country.as_deref())
     }
 
-    pub fn search(&self, query: &str, language: Language, limit: usize) -> Vec<Clock> {
-        let query = system::fold(query.trim());
+    pub fn search(&self, query: &str, language: Language, now: f64, limit: usize) -> Vec<Clock> {
+        let query = key(query);
         if query.is_empty() {
             return Vec::new();
         }
+        if let Some(offset) = parse_offset(&query) {
+            return self.collect(language, limit, |city| {
+                (system::offset_seconds(&city.clock.zone, now) == offset).then_some(0)
+            });
+        }
+        let found = self.collect(language, limit, |city| city.rank(&query, &self.countries));
+        if found.is_empty()
+            && query.chars().count() > 2
+            && let Some(query) = query.strip_suffix(PLACE_SUFFIXES)
+        {
+            return self.collect(language, limit, |city| city.rank(query, &self.countries));
+        }
+        found
+    }
+
+    fn collect(
+        &self,
+        language: Language,
+        limit: usize,
+        rank: impl Fn(&City) -> Option<u8>,
+    ) -> Vec<Clock> {
         let mut matches: Vec<(u8, &City)> = self
             .cities
             .iter()
-            .filter_map(|city| city.rank(&query).map(|rank| (rank, city)))
+            .filter_map(|city| rank(city).map(|rank| (rank, city)))
             .collect();
         matches.sort_by(|(rank_a, a), (rank_b, b)| {
             rank_a
                 .cmp(rank_b)
-                .then_with(|| a.clock.name(language).cmp(b.clock.name(language)))
+                .then_with(|| b.major.cmp(&a.major))
+                .then_with(|| a.clock.city(language).cmp(b.clock.city(language)))
         });
         matches
             .into_iter()
@@ -206,67 +276,122 @@ impl CityIndex {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashSet;
+
     use super::*;
+
+    const WINTER: f64 = 1_798_000_000.;
 
     fn names(index: &CityIndex, query: &str) -> Vec<String> {
         index
-            .search(query, Language::English, 10)
+            .search(query, Language::English, WINTER, 10)
             .into_iter()
             .map(|clock| clock.en)
             .collect()
     }
 
     #[test]
-    fn finds_system_city_in_both_languages() {
+    fn finds_a_city_however_it_is_written() {
         let index = CityIndex::load();
-        assert_eq!(names(&index, "东京")[0], "Tokyo");
-        assert_eq!(names(&index, "tok")[0], "Tokyo");
-    }
-
-    #[test]
-    fn finds_extra_city() {
-        let index = CityIndex::load();
-        assert_eq!(names(&index, "旧金山"), vec!["San Francisco"]);
-        assert_eq!(index.search("beijing", Language::English, 10)[0].zone, "Asia/Shanghai");
-    }
-
-    #[test]
-    fn ignores_diacritics_and_case() {
-        let index = CityIndex::load();
-        let zones = |query: &str| -> Vec<String> {
-            index
-                .search(query, Language::English, 10)
-                .into_iter()
-                .map(|clock| clock.zone)
-                .collect()
-        };
-        assert_eq!(zones("SAO PAULO")[0], "America/Sao_Paulo");
-        assert_eq!(zones("reunion"), vec!["Indian/Reunion"]);
-        assert_eq!(zones("cancun"), vec!["America/Cancun"]);
-    }
-
-    #[test]
-    fn matches_word_prefix_and_zone_identifier() {
-        let index = CityIndex::load();
-        assert!(names(&index, "york").contains(&"New York".to_string()));
-        assert!(names(&index, "america/new").contains(&"New York".to_string()));
-    }
-
-    #[test]
-    fn every_city_has_a_real_name() {
-        let index = CityIndex::load();
-        assert!(index.cities.len() > 400);
-        for city in &index.cities {
-            let Clock { zone, zh, en } = &city.clock;
-            assert!(!zh.is_empty() && !zh.contains("未知"), "{zone}: {zh}");
-            assert!(!en.is_empty() && !en.contains("Unknown"), "{zone}: {en}");
+        for (query, city) in [
+            ("东京", "Tokyo"),
+            ("東京", "Tokyo"),
+            ("东京都", "Tokyo"),
+            ("tok", "Tokyo"),
+            ("dongjing", "Tokyo"),
+            ("dong jing", "Tokyo"),
+            ("紐約", "New York"),
+            ("niuyue", "New York"),
+            ("NYC", "New York"),
+            ("america/new_york", "New York"),
+            ("york", "New York"),
+            ("LA", "Los Angeles"),
+            ("SF", "San Francisco"),
+            ("旧金山", "San Francisco"),
+            ("三藩市", "San Francisco"),
+            ("bj", "Beijing"),
+            ("bali", "Bali"),
+            ("beijing", "Beijing"),
+            ("sz", "Shenzhen"),
+            ("宁波", "Ningbo"),
+            ("xian", "Xi'an"),
+            ("雪梨", "Sydney"),
+            ("saigon", "Ho Chi Minh City"),
+            ("bangalore", "Bengaluru"),
+            ("SAO PAULO", "São Paulo"),
+            ("cancun", "Cancún"),
+            ("washington dc", "Washington, D.C."),
+            ("PST", "Los Angeles"),
+            ("EST", "New York"),
+            ("JST", "Tokyo"),
+            ("GMT", "UTC"),
+        ] {
+            assert_eq!(names(&index, query).first().map(String::as_str), Some(city), "{query}");
         }
     }
 
     #[test]
-    fn every_system_zone_has_a_city() {
+    fn country_lists_its_cities_with_major_ones_first() {
         let index = CityIndex::load();
-        assert_eq!(index.city_for_zone("Asia/Shanghai").en, "Shanghai");
-        assert_eq!(index.city_for_zone(&system::system_zone()).zone, system::system_zone());
+        for query in ["日本", "japan", "jp", "riben"] {
+            assert_eq!(names(&index, query)[..2], ["Osaka", "Tokyo"], "{query}");
+        }
+        for query in ["印度", "india"] {
+            let found = names(&index, query);
+            assert_eq!(found[..3], ["Bengaluru", "Mumbai", "New Delhi"], "{query}");
+        }
+        assert!(names(&index, "uk").contains(&"London".to_string()));
+    }
+
+    #[test]
+    fn offset_lists_cities_that_share_it() {
+        let index = CityIndex::load();
+        for query in ["UTC+8", "gmt +8", "+8", "+08:00"] {
+            assert!(names(&index, query).contains(&"Shanghai".to_string()), "{query}");
+        }
+        assert!(names(&index, "UTC+5:30").contains(&"Mumbai".to_string()));
+        assert!(names(&index, "-5").contains(&"New York".to_string()));
+        assert!(names(&index, "UTC+99").is_empty());
+    }
+
+    #[test]
+    fn unknown_text_finds_nothing() {
+        let index = CityIndex::load();
+        assert!(names(&index, "xqzx").is_empty());
+        assert!(names(&index, "  ").is_empty());
+    }
+
+    #[test]
+    fn every_listed_city_is_usable_and_listed_once() {
+        for header in CITIES.lines().filter_map(|line| line.strip_prefix('[')) {
+            let zone = header.trim_end_matches(']').split(' ').next().unwrap();
+            assert!(system::is_zone(zone), "{zone}");
+        }
+        let index = CityIndex::load();
+        assert!(index.cities.len() > 600, "{}", index.cities.len());
+        let mut seen = HashSet::new();
+        for city in &index.cities {
+            let Clock { zone, zh, en, .. } = &city.clock;
+            assert!(!zh.is_empty() && !zh.contains("未知"), "{zone}: {zh}");
+            assert!(!en.is_empty() && !en.contains("Unknown"), "{zone}: {en}");
+            assert!(seen.insert((zone, en)), "{zone}: {en} is listed twice");
+            assert!(zone == "UTC" || city.clock.country.is_some(), "{zone}: {en}");
+        }
+    }
+
+    #[test]
+    fn any_system_zone_has_a_clock() {
+        let index = CityIndex::load();
+        for (zone, name) in [
+            ("Asia/Shanghai", "Shanghai"),
+            ("Asia/Kolkata", "Kolkata"),
+            ("Asia/Calcutta", "Kolkata"),
+            ("US/Pacific", "Los Angeles"),
+            ("GMT", "UTC"),
+            ("UTC", "UTC"),
+            ("Etc/GMT+8", "GMT-8"),
+        ] {
+            assert_eq!(index.city_for_zone(zone).en, name, "{zone}");
+        }
     }
 }

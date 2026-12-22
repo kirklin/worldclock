@@ -1,0 +1,498 @@
+# [Zone] or [Zone Country], then one city per line: 中文|English|aliases
+# A leading * marks a city that is listed before others that match equally well.
+
+[Asia/Shanghai]
+*上海|Shanghai|sh,沪,魔都
+*北京|Beijing|bj,peking,京,帝都,pek
+*广州|Guangzhou|gz,canton,羊城,can
+*深圳|Shenzhen|sz,鹏城,szx
+*杭州|Hangzhou|hz,hgh
+*成都|Chengdu|cd,蓉城,ctu
+重庆|Chongqing|cq,chungking,山城,ckg
+武汉|Wuhan|wh
+西安|Xi'an|xa,xian,长安
+南京|Nanjing|nj,nanking,金陵
+天津|Tianjin|tj,tientsin
+苏州|Suzhou|sz
+厦门|Xiamen|xm,amoy
+青岛|Qingdao|qd,tsingtao
+长沙|Changsha|cs
+郑州|Zhengzhou|zz
+昆明|Kunming|km,春城
+三亚|Sanya|sy
+海口|Haikou|hk
+哈尔滨|Harbin|heb,haerbin,冰城
+拉萨|Lhasa|ls,lasa,西藏,tibet
+宁波|Ningbo|nb
+无锡|Wuxi|wx
+常州|Changzhou|cz
+南通|Nantong|nt
+徐州|Xuzhou|xz
+扬州|Yangzhou|yz
+合肥|Hefei|hf
+芜湖|Wuhu|wh
+福州|Fuzhou|fz
+泉州|Quanzhou|qz
+漳州|Zhangzhou|zz
+温州|Wenzhou|wz
+绍兴|Shaoxing|sx
+嘉兴|Jiaxing|jx
+金华|Jinhua|jh
+义乌|Yiwu|yw
+台州|Taizhou|tz
+东莞|Dongguan|dg
+佛山|Foshan|fs
+珠海|Zhuhai|zh
+中山|Zhongshan|zs
+惠州|Huizhou|hz
+汕头|Shantou|st,swatow
+湛江|Zhanjiang|zj
+南宁|Nanning|nn
+桂林|Guilin|gl
+柳州|Liuzhou|lz
+贵阳|Guiyang|gy
+大理|Dali|dl
+丽江|Lijiang|lj
+南昌|Nanchang|nc
+景德镇|Jingdezhen|jdz
+济南|Jinan|jn
+烟台|Yantai|yt
+威海|Weihai|wh
+潍坊|Weifang|wf
+洛阳|Luoyang|ly
+石家庄|Shijiazhuang|sjz
+唐山|Tangshan|ts
+太原|Taiyuan|ty
+大同|Datong|dt
+呼和浩特|Hohhot|hhht,huhehaote,内蒙古
+包头|Baotou|bt
+沈阳|Shenyang|sy,mukden
+大连|Dalian|dl
+长春|Changchun|cc
+吉林|Jilin|jl
+兰州|Lanzhou|lz
+敦煌|Dunhuang|dh
+西宁|Xining|xn
+银川|Yinchuan|yc
+宜昌|Yichang|yc
+襄阳|Xiangyang|xy
+株洲|Zhuzhou|zz
+绵阳|Mianyang|my
+
+[Asia/Urumqi]
+乌鲁木齐|Ürümqi|wlmq,wulumuqi,新疆,xinjiang
+
+[Asia/Hong_Kong]
+*香港|Hong Kong|hk,hkg,hkt,xianggang,港
+
+[Asia/Macau]
+澳门|Macao|macau,aomen,mo,om
+
+[Asia/Taipei]
+*台北|Taipei|tb,taibei,台湾,tpe
+高雄|Kaohsiung|gx,gaoxiong,khh
+台中|Taichung|tz,taizhong
+台南|Tainan|tn
+新竹|Hsinchu|xz,xinzhu
+花莲|Hualien|hl
+
+[Asia/Tokyo]
+*东京|Tokyo|jst,tyo,nrt,hnd
+*大阪|Osaka|daban,kix
+京都|Kyoto
+名古屋|Nagoya
+福冈|Fukuoka
+札幌|Sapporo|北海道,hokkaido
+冲绳|Okinawa|那霸,naha
+横滨|Yokohama
+神户|Kobe
+广岛|Hiroshima
+奈良|Nara
+仙台|Sendai
+
+[Asia/Seoul]
+*首尔|Seoul|kst,汉城,icn
+釜山|Busan|pusan
+济州|Jeju
+仁川|Incheon
+大邱|Daegu
+
+[Asia/Bangkok]
+*曼谷|Bangkok|ict,bkk
+清迈|Chiang Mai
+普吉|Phuket
+芭提雅|Pattaya|帕塔亚
+苏梅岛|Koh Samui
+
+[Asia/Bangkok VN]
+河内|Hanoi
+
+[Asia/Ho_Chi_Minh]
+*胡志明市|Ho Chi Minh City|saigon,西贡,hcmc,sgn
+岘港|Da Nang|danang
+芽庄|Nha Trang
+
+[Asia/Phnom_Penh]
+金边|Phnom Penh
+暹粒|Siem Reap|吴哥窟
+
+[Asia/Vientiane]
+琅勃拉邦|Luang Prabang
+
+[Asia/Yangon]
+仰光|Yangon|rangoon
+曼德勒|Mandalay
+
+[Asia/Jakarta]
+*雅加达|Jakarta|wib,cgk
+万隆|Bandung
+泗水|Surabaya
+日惹|Yogyakarta
+棉兰|Medan
+
+[Asia/Makassar]
+巴厘岛|Bali|峇里岛,登巴萨,denpasar
+
+[Asia/Singapore]
+*新加坡|Singapore|sgt,sg,sin,xjp,狮城
+
+[Asia/Kuala_Lumpur]
+*吉隆坡|Kuala Lumpur|myt,kl,kul
+槟城|Penang|乔治市,george town
+新山|Johor Bahru
+马六甲|Malacca|melaka
+哥打京那巴鲁|Kota Kinabalu|亚庇,沙巴,sabah
+
+[Asia/Manila]
+*马尼拉|Manila|pht,mnl
+宿务|Cebu|宿雾
+长滩岛|Boracay
+
+[Asia/Kolkata]
+加尔各答|Kolkata|calcutta,ccu
+*孟买|Mumbai|bombay,bom,ist
+*新德里|New Delhi|delhi,德里,del,ist
+*班加罗尔|Bengaluru|bangalore,blr
+海得拉巴|Hyderabad
+金奈|Chennai|madras
+浦那|Pune
+艾哈迈达巴德|Ahmedabad
+斋浦尔|Jaipur
+果阿|Goa
+
+[Asia/Karachi]
+卡拉奇|Karachi|pkt
+伊斯兰堡|Islamabad
+拉合尔|Lahore
+
+[Asia/Dhaka]
+达卡|Dhaka|bdt
+
+[Asia/Colombo]
+科伦坡|Colombo
+
+[Asia/Kathmandu]
+加德满都|Kathmandu|npt
+
+[Indian/Maldives]
+马累|Malé|male
+
+[Asia/Dubai]
+*迪拜|Dubai|gst,杜拜,dxb
+阿布扎比|Abu Dhabi
+沙迦|Sharjah
+
+[Asia/Qatar]
+多哈|Doha|卡塔尔首都
+
+[Asia/Riyadh]
+利雅得|Riyadh|利雅德
+吉达|Jeddah
+麦加|Mecca|makkah
+麦地那|Medina
+
+[Asia/Jerusalem]
+特拉维夫|Tel Aviv|tlv
+海法|Haifa
+
+[Asia/Tehran]
+德黑兰|Tehran|irst
+
+[Asia/Almaty]
+阿拉木图|Almaty
+阿斯塔纳|Astana
+
+[Asia/Tashkent]
+塔什干|Tashkent
+
+[Europe/Istanbul]
+*伊斯坦布尔|Istanbul|trt,ist
+安卡拉|Ankara
+
+[Europe/Moscow]
+*莫斯科|Moscow|msk
+圣彼得堡|Saint Petersburg|st petersburg
+
+[Europe/Kyiv]
+基辅|Kyiv|kiev
+利沃夫|Lviv
+敖德萨|Odesa|odessa
+
+[Europe/London]
+*伦敦|London|bst,lon,lhr,greenwich
+曼彻斯特|Manchester
+爱丁堡|Edinburgh|苏格兰,scotland
+格拉斯哥|Glasgow
+剑桥|Cambridge
+牛津|Oxford
+伯明翰|Birmingham
+利物浦|Liverpool
+利兹|Leeds
+布里斯托|Bristol
+卡迪夫|Cardiff|威尔士,wales
+贝尔法斯特|Belfast
+
+[Europe/Dublin]
+都柏林|Dublin
+
+[Europe/Paris]
+*巴黎|Paris|cet,cest,par,cdg
+里昂|Lyon
+尼斯|Nice
+马赛|Marseille
+图卢兹|Toulouse
+波尔多|Bordeaux
+斯特拉斯堡|Strasbourg
+
+[Europe/Berlin]
+*柏林|Berlin|cet,cest,ber
+*慕尼黑|Munich|münchen,muc
+*法兰克福|Frankfurt|fra
+汉堡|Hamburg
+科隆|Cologne|köln
+杜塞尔多夫|Düsseldorf|dusseldorf
+斯图加特|Stuttgart
+莱比锡|Leipzig
+德累斯顿|Dresden
+
+[Europe/Zurich]
+*苏黎世|Zurich|zürich
+日内瓦|Geneva|genève
+巴塞尔|Basel
+伯尔尼|Bern
+
+[Europe/Rome]
+*罗马|Rome|roma
+*米兰|Milan|milano
+威尼斯|Venice
+佛罗伦萨|Florence|翡冷翠
+那不勒斯|Naples|napoli
+都灵|Turin
+博洛尼亚|Bologna
+
+[Europe/Madrid]
+*马德里|Madrid
+*巴塞罗那|Barcelona|巴萨
+塞维利亚|Seville
+瓦伦西亚|Valencia
+
+[Europe/Amsterdam]
+*阿姆斯特丹|Amsterdam|ams
+鹿特丹|Rotterdam
+海牙|The Hague
+埃因霍温|Eindhoven
+
+[Europe/Brussels]
+布鲁塞尔|Brussels
+安特卫普|Antwerp
+
+[Europe/Lisbon]
+里斯本|Lisbon|wet,west
+波尔图|Porto
+
+[Europe/Vienna]
+维也纳|Vienna|wien
+萨尔茨堡|Salzburg
+
+[Europe/Prague]
+布拉格|Prague
+[Europe/Budapest]
+布达佩斯|Budapest
+[Europe/Warsaw]
+华沙|Warsaw
+克拉科夫|Kraków|krakow,cracow
+[Europe/Athens]
+雅典|Athens|eet,eest
+[Europe/Stockholm]
+斯德哥尔摩|Stockholm
+哥德堡|Gothenburg
+[Europe/Copenhagen]
+哥本哈根|Copenhagen
+[Europe/Oslo]
+奥斯陆|Oslo
+卑尔根|Bergen
+[Europe/Helsinki]
+赫尔辛基|Helsinki
+[Atlantic/Reykjavik]
+雷克雅未克|Reykjavik
+
+[Africa/Cairo]
+*开罗|Cairo
+亚历山大|Alexandria
+[Africa/Johannesburg]
+*约翰内斯堡|Johannesburg|sast,约堡
+开普敦|Cape Town
+德班|Durban
+比勒陀利亚|Pretoria
+[Africa/Lagos]
+拉各斯|Lagos|wat
+阿布贾|Abuja
+[Africa/Nairobi]
+内罗毕|Nairobi|eat
+[Africa/Casablanca]
+卡萨布兰卡|Casablanca
+马拉喀什|Marrakesh|marrakech
+[Africa/Dar_es_Salaam]
+桑给巴尔|Zanzibar
+[Indian/Mauritius]
+毛里求斯|Mauritius|port louis,路易港
+
+[America/New_York]
+*纽约|New York|nyc,ny,est,edt,et,eastern,jfk,曼哈顿,manhattan,布鲁克林,brooklyn
+*华盛顿|Washington, D.C.|washington dc,dc,wdc
+*波士顿|Boston|bos
+费城|Philadelphia|philly
+*迈阿密|Miami
+亚特兰大|Atlanta
+奥兰多|Orlando
+匹兹堡|Pittsburgh
+巴尔的摩|Baltimore
+夏洛特|Charlotte
+罗利|Raleigh|durham,达勒姆
+坦帕|Tampa
+克利夫兰|Cleveland
+哥伦布|Columbus
+辛辛那提|Cincinnati
+纽黑文|New Haven|yale,耶鲁
+普林斯顿|Princeton
+泽西城|Jersey City|新泽西,new jersey,nj
+布法罗|Buffalo|水牛城
+杰克逊维尔|Jacksonville
+[America/Detroit]
+底特律|Detroit
+安娜堡|Ann Arbor
+
+[America/Chicago]
+*芝加哥|Chicago|cst,cdt,ct,central,chi,ord
+*休斯敦|Houston|休士顿
+达拉斯|Dallas|fort worth
+奥斯汀|Austin
+圣安东尼奥|San Antonio
+新奥尔良|New Orleans
+明尼阿波利斯|Minneapolis
+圣路易斯|St. Louis|saint louis
+堪萨斯城|Kansas City
+纳什维尔|Nashville
+孟菲斯|Memphis
+密尔沃基|Milwaukee
+麦迪逊|Madison
+俄克拉何马城|Oklahoma City
+奥马哈|Omaha
+
+[America/Denver]
+*丹佛|Denver|mst,mdt,mt,mountain
+盐湖城|Salt Lake City
+阿尔伯克基|Albuquerque
+[America/Phoenix]
+凤凰城|Phoenix|菲尼克斯,arizona
+图森|Tucson
+
+[America/Los_Angeles]
+*洛杉矶|Los Angeles|la,lax,pst,pdt,pt,pacific,好莱坞,hollywood
+*旧金山|San Francisco|sf,sfo,三藩市,硅谷,silicon valley,bay area,湾区
+*西雅图|Seattle|sea
+圣何塞|San Jose
+圣迭戈|San Diego|圣地亚哥
+拉斯维加斯|Las Vegas
+波特兰|Portland
+库比蒂诺|Cupertino
+帕洛阿尔托|Palo Alto|stanford,斯坦福
+山景城|Mountain View
+奥克兰（美国）|Oakland
+伯克利|Berkeley
+萨克拉门托|Sacramento
+尔湾|Irvine
+雷德蒙德|Redmond|bellevue,贝尔维尤
+[Pacific/Honolulu]
+檀香山|Honolulu|hst,hawaii,夏威夷
+[America/Anchorage]
+安克雷奇|Anchorage|akst,akdt,alaska,阿拉斯加
+
+[America/Toronto]
+*多伦多|Toronto|yyz
+渥太华|Ottawa
+蒙特利尔|Montreal|montréal
+魁北克城|Québec City|quebec
+滑铁卢|Waterloo
+[America/Vancouver]
+*温哥华|Vancouver|yvr
+维多利亚|Victoria
+[America/Edmonton]
+埃德蒙顿|Edmonton
+卡尔加里|Calgary
+[America/Winnipeg]
+温尼伯|Winnipeg
+[America/Halifax]
+哈利法克斯|Halifax|ast,adt
+[America/St_Johns]
+圣约翰斯|St. John's|nst,ndt
+
+[America/Mexico_City]
+*墨西哥城|Mexico City
+瓜达拉哈拉|Guadalajara
+蒙特雷（墨西哥）|Monterrey
+[America/Cancun]
+坎昆|Cancún
+
+[America/Sao_Paulo]
+*圣保罗|São Paulo|brt
+里约热内卢|Rio de Janeiro|里约
+巴西利亚|Brasília
+[America/Argentina/Buenos_Aires]
+*布宜诺斯艾利斯|Buenos Aires|art
+[America/Santiago]
+圣地亚哥|Santiago|clt,clst
+[America/Lima]
+利马|Lima|pet
+库斯科|Cusco|马丘比丘
+[America/Bogota]
+波哥大|Bogotá|bogota,cot
+麦德林|Medellín
+[America/Havana]
+哈瓦那|Havana
+
+[Australia/Sydney]
+*悉尼|Sydney|雪梨,aest,aedt,syd
+堪培拉|Canberra
+[Australia/Melbourne]
+*墨尔本|Melbourne|aest,aedt,mel
+[Australia/Brisbane]
+布里斯班|Brisbane
+黄金海岸|Gold Coast
+凯恩斯|Cairns
+[Australia/Perth]
+珀斯|Perth|awst
+[Australia/Adelaide]
+阿德莱德|Adelaide|acst,acdt
+[Australia/Hobart]
+霍巴特|Hobart|塔斯马尼亚,tasmania
+[Pacific/Auckland]
+*奥克兰|Auckland|nzst,nzdt,屋仑
+惠灵顿|Wellington
+基督城|Christchurch
+皇后镇|Queenstown
+[Pacific/Fiji]
+斐济|Fiji|suva,苏瓦
+
+[UTC]
+协调世界时|UTC|gmt,zulu,格林尼治

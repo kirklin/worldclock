@@ -4,7 +4,7 @@ pub fn is_enabled() -> bool {
     unsafe { SMAppService::mainAppService().status() == SMAppServiceStatus::Enabled }
 }
 
-pub fn set_enabled(enabled: bool) {
+pub fn set_enabled(enabled: bool) -> bool {
     let service = unsafe { SMAppService::mainAppService() };
     let result = unsafe {
         if enabled {
@@ -13,5 +13,8 @@ pub fn set_enabled(enabled: bool) {
             service.unregisterAndReturnError()
         }
     };
-    result.expect("cannot change login item registration");
+    if let Err(error) = &result {
+        eprintln!("cannot change the login item: {error}");
+    }
+    result.is_ok()
 }
