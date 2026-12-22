@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
-const app = join(dist, "World Clock.app");
+const app = join(dist, "build.noindex", "World Clock.app");
 const contents = join(app, "Contents");
 const resources = join(contents, "Resources");
 const identity = process.env.CODESIGN_IDENTITY;

@@ -39,7 +39,7 @@ You need the latest stable Rust, Node.js 22.18 or later, and Xcode 26 or later.
 git clone https://github.com/kirklin/worldclock.git
 cd worldclock
 node scripts/bundle.ts
-open "dist/World Clock.app"
+open "dist/build.noindex/World Clock.app"
 ```
 
 To keep it, move `World Clock.app` to your Applications folder.

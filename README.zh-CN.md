@@ -39,7 +39,7 @@ brew install --cask kirklin/tap/worldclock
 git clone https://github.com/kirklin/worldclock.git
 cd worldclock
 node scripts/bundle.ts
-open "dist/World Clock.app"
+open "dist/build.noindex/World Clock.app"
 ```
 
 想长期使用，把 `World Clock.app` 移到「应用程序」文件夹。
