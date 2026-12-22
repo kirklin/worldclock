@@ -1,0 +1,78 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 832px; height: 904px; background: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+  color: rgba(255, 255, 255, 0.92);
+  -webkit-font-smoothing: antialiased;
+}
+.desktop {
+  position: relative;
+  width: 832px;
+  height: 904px;
+  border-radius: 32px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 85% 0%, #2a6fd6 0%, rgba(42, 111, 214, 0) 60%),
+    radial-gradient(90% 80% at 0% 100%, #0b6f8f 0%, rgba(11, 111, 143, 0) 65%),
+    linear-gradient(160deg, #0a1c3d 0%, #050b1a 100%);
+}
+.scale { zoom: 2.2; width: 378.18px; }
+.menu-bar {
+  height: 24px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  background: rgba(10, 16, 30, 0.35);
+  backdrop-filter: blur(30px);
+}
+.menu-bar .item { height: 22px; padding: 0 8px; display: flex; align-items: center; border-radius: 5px; }
+.menu-bar .item.open { background: rgba(255, 255, 255, 0.18); }
+.menu-bar svg { width: 16px; height: 16px; display: block; }
+.panel {
+  position: absolute;
+  top: 29px;
+  right: 14px;
+  width: 340px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(30, 30, 30, 0.62);
+  backdrop-filter: blur(40px) saturate(1.6);
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.22), 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.panel svg { stroke: rgba(255, 255, 255, 0.55); display: block; }
+.top { height: 30px; margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+.field { height: 30px; flex: 1; padding: 0 8px; display: flex; align-items: center; gap: 6px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); font-size: 13px; color: rgba(255, 255, 255, 0.28); }
+.field svg { width: 13px; height: 13px; }
+.gear { width: 28px; display: flex; justify-content: center; }
+.gear svg { width: 14px; height: 14px; }
+.section { height: 24px; padding: 0 8px; display: flex; align-items: center; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.55); }
+.clock { height: 60px; padding: 0 8px; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+.line { display: flex; align-items: center; gap: 6px; }
+.check { width: 14px; }
+.check svg { width: 12px; height: 12px; stroke: #007aff; }
+.name { flex: 1; }
+.name b { display: block; font-size: 13px; line-height: 17px; font-weight: 500; }
+.name small { display: block; font-size: 11px; line-height: 14px; color: rgba(255, 255, 255, 0.55); }
+.time { font-size: 22px; line-height: 28px; font-variant-numeric: tabular-nums; }
+.strip { position: relative; height: 6px; display: flex; gap: 1px; }
+.strip i { border-radius: 1.5px; }
+.strip .work { background: #007aff; }
+.strip .awake { background: rgba(0, 122, 255, 0.42); }
+.strip .night { background: rgba(255, 255, 255, 0.12); }
+.strip .marker { position: absolute; top: -2.5px; width: 2px; height: 11px; margin-left: -1px; border-radius: 1px; background: rgba(255, 255, 255, 0.92); }
+.strip .knob { position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; }
+.separator { height: 11px; padding: 0 8px; display: flex; align-items: center; }
+.separator i { display: block; width: 100%; height: 1px; background: rgba(255, 255, 255, 0.12); }
+.date { height: 28px; padding: 0 6px 0 8px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.date b { font-weight: 500; }
+.date .day { display: flex; align-items: center; gap: 4px; color: rgba(255, 255, 255, 0.55); }
+.date .copy { margin-left: auto; }
+.date svg { width: 14px; height: 14px; }
+.slider { height: 22px; padding: 8px 8px 0; }
+.hours { position: relative; height: 14px; margin: 0 8px; font-size: 10px; line-height: 12px; color: rgba(255, 255, 255, 0.55); }
+.hours span { position: absolute; width: 20px; margin-left: -10px; text-align: center; }
+.info { height: 24px; padding: 0 8px; display: flex; align-items: center; font-size: 12px; color: rgba(255, 255, 255, 0.55); }

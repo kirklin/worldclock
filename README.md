@@ -1,53 +1,68 @@
 <p align="center">
-  <img src="slides/out/01-banner.png" alt="World Clock：在菜单栏显示你指定城市的时间，拖动时间轴换算所有城市">
+  <img src="slides/out/01-banner-en.png" alt="World Clock: the time in Los Angeles, São Paulo and London, with the hour when all of them are at work">
 </p>
+
+<p align="center">English | <a href="README.zh-CN.md">简体中文</a></p>
 
 # World Clock
 
-在菜单栏显示你指定城市的时间，出差换了时区也不变。
+World Clock is a macOS menu bar app for people who work across time zones. It shows the time in the cities you choose, and tells you when everyone is at work.
 
-## 功能
+## Features
 
-- 菜单栏显示一个或多个城市。位置不够时自动减少，不会整个消失。
-- 拖动时间轴，或在城市的色带上拖动，换算所有城市的时间。
-- 色带区分工作时间、清醒时间和夜晚，并算出大家都在上班的时段。
-- 夏令时开始或结束前 14 天提醒。
-- 用中文、拼音、英文、国家、缩写或 `UTC+8` 搜索。
-- 城市可以改名、拖动排序，移除后可以撤销。
-- 支持全局快捷键、键盘操作和旁白。
+- **Several cities in the menu bar.** If they don't fit, it shows fewer instead of disappearing.
+- **One timeline for every city.** Drag it to see what 3 p.m. here means everywhere else, then copy the result as text.
+- **Shared working hours.** Each city's bar marks working hours, waking hours and night. The hours when everyone is at work are listed below, based on the working hours you set and each country's weekend.
+- **Clock change notices.** You see daylight saving changes up to 14 days ahead.
+- **Search by city, country or offset.** `Tokyo`, `东京`, `dongjing`, `Japan`, `NYC` and `UTC+8` all work.
+- **Your own list.** Rename cities, drag to reorder them, and undo a removal.
+- **Keyboard and VoiceOver.** You can also set a shortcut that opens the panel from any app.
+- **Private.** There is no account and no network access. Settings stay on your Mac.
 
-## 快捷键
+The app is in English or Chinese, following your system language.
 
-| 按键 | 作用 |
-| --- | --- |
-| `↑` `↓` | 选择城市 |
-| `Return` | 在菜单栏显示或隐藏选中的城市 |
-| `⌘R` | 改名 |
-| `Delete` / `⌘Z` | 移除 / 撤销 |
-| `⌘↑` `⌘↓` | 调整顺序 |
-| `←` `→` | 前后 15 分钟，加 `⇧` 是 1 小时，加 `⌘` 是 1 天 |
-| `⌘C` | 拷贝所有城市的时间 |
-| `Esc` | 回到现在，再按一次关闭 |
-| `⌘,` | 设置 |
+## Install
 
-## 构建
-
-需要 Rust、Node.js 和 Xcode。
+There is no download yet, so build it yourself. You need macOS 13 or later, the latest stable Rust, Node.js 22.18 or later, and Xcode 26 or later.
 
 ```bash
+git clone https://github.com/kirklin/worldclock.git
+cd worldclock
 node scripts/bundle.ts
+open "dist/World Clock.app"
 ```
 
-应用和压缩包在 `dist`。设置 `CODESIGN_IDENTITY` 后用开发者证书签名，再设置 `NOTARY_PROFILE` 会提交公证。
+To keep it, move `World Clock.app` to your Applications folder.
 
-## 测试
+## Keyboard shortcuts
+
+These work in the panel while the search field is empty.
+
+| Key | Action |
+| --- | --- |
+| `↑` `↓` | Select a city |
+| `Return` | Show or hide the selected city in the menu bar |
+| `←` `→` | Move 15 minutes. Add `⇧` for 1 hour, `⌘` for 1 day |
+| `⌘C` | Copy the time in every city |
+| `⌘R` | Rename the selected city |
+| `⌘↑` `⌘↓` | Move the selected city up or down |
+| `Delete` | Remove the selected city |
+| `⌘Z` | Undo the removal |
+| `Esc` | Go back to now, then close the panel |
+| `⌘,` | Open settings |
+
+## Development
+
+The app is written in Rust with [GPUI](https://www.gpui.rs).
 
 ```bash
 cargo test
 ```
 
-`tests/ui.rs` 会在屏幕上打开真实的面板，运行时不要切换应用。
+`tests/ui.rs` opens the real panel on your screen. Don't switch apps while it runs.
 
-## 许可证
+`node scripts/bundle.ts` signs the app for your own Mac only. To share it, set `CODESIGN_IDENTITY` to your Developer ID certificate and `NOTARY_PROFILE` to a `notarytool` keychain profile.
+
+## License
 
 [MIT](LICENSE) © 2026 Kirk Lin
