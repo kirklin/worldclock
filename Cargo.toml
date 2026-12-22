@@ -4,6 +4,7 @@ version = "0.2.0"
 edition = "2024"
 authors = ["Kirk Lin"]
 repository = "https://github.com/kirklin/worldclock"
+license = "MIT"
 description = "A macOS menu bar clock that shows the time in a city you choose"
 
 [dependencies]

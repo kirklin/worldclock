@@ -47,3 +47,7 @@ cargo test
 ```
 
 `tests/ui.rs` 会在屏幕上打开真实的面板，运行时不要切换应用。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 Kirk Lin
