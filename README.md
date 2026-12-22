@@ -10,7 +10,7 @@ World Clock is a macOS menu bar app for people who work across time zones. It sh
 
 ## Features
 
-- **Several cities in the menu bar.** If they don't fit, it shows fewer instead of disappearing.
+- **Several cities in the menu bar.** If they don't fit, it shows fewer, or just an icon.
 - **One timeline for every city.** Drag it to see what 3 p.m. here means everywhere else, then copy the result as text.
 - **Shared working hours.** Each city's bar marks working hours, waking hours and night. The hours when everyone is at work are listed below, based on the working hours you set and each country's weekend.
 - **Clock change notices.** You see daylight saving changes up to 14 days ahead.

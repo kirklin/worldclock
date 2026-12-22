@@ -266,7 +266,7 @@ async fn scenario(cx: &mut AsyncApp, directory: PathBuf) {
 
     let first_row = panel::PADDING + panel::FIELD_HEIGHT + 4. + panel::SECTION_HEADER_HEIGHT + 20.;
     click(cx, 100., first_row).await;
-    wait(cx, 1000).await;
+    wait(cx, 2600).await;
     capture_panel(cx, &directory, "hover.png");
     let current = settings(cx);
     assert_eq!(current.menu_bar_clocks(system::unix_now()).count(), 2);

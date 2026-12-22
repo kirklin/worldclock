@@ -132,6 +132,8 @@ pub fn clock_change(names: &[&str], zone: &str, language: Language, change: Chan
 
 pub fn menu_bar_is_full(shown: usize, language: Language) -> String {
     match language {
+        Language::Chinese if shown == 0 => "放不下，只显示图标".to_string(),
+        Language::English if shown == 0 => "Not enough room, showing an icon".to_string(),
         Language::Chinese => format!("放不下，只显示 {shown} 个"),
         Language::English => format!("Not enough room, showing {shown}"),
     }

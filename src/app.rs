@@ -4,8 +4,9 @@ use std::time::{Duration, Instant};
 use futures::StreamExt;
 use futures::channel::mpsc::{self, UnboundedSender};
 use gpui::{
-    App, AppContext, Bounds, Global, KeyBinding, Task, TitlebarOptions, WindowBackgroundAppearance,
-    WindowBounds, WindowHandle, WindowKind, WindowOptions, actions, point, px, size,
+    App, AppContext, AsyncApp, Bounds, Global, KeyBinding, Task, TitlebarOptions,
+    WindowBackgroundAppearance, WindowBounds, WindowHandle, WindowKind, WindowOptions, actions,
+    point, px, size,
 };
 use objc2::MainThreadMarker;
 use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy};
@@ -236,18 +237,33 @@ fn limit_title(cx: &mut App, limit: usize) {
     cx.defer(refresh_windows);
 }
 
+async fn settles_in_menu_bar(cx: &mut AsyncApp) -> bool {
+    cx.background_executor().timer(MENU_BAR_SETTLES).await;
+    cx.update(|cx| cx.global::<AppState>().is_in_menu_bar())
+}
+
 fn fit_title(cx: &mut App) {
     limit_title(cx, usize::MAX);
     let state = cx.global::<AppState>();
     let count = state.settings.menu_bar_clocks(state.now()).count();
-    let task = (state.status.is_some() && count > 1).then(|| {
+    let task = (state.status.is_some() && count > 0).then(|| {
         cx.spawn(async move |cx| {
-            for limit in (1..count).rev().chain([usize::MAX]) {
-                cx.background_executor().timer(MENU_BAR_SETTLES).await;
-                if cx.update(|cx| cx.global::<AppState>().is_in_menu_bar()) {
+            let mut limit = count;
+            while !settles_in_menu_bar(cx).await {
+                if limit == 0 {
+                    cx.update(|cx| limit_title(cx, usize::MAX));
                     return;
                 }
+                limit -= 1;
                 cx.update(|cx| limit_title(cx, limit));
+            }
+            while limit < count {
+                cx.update(|cx| limit_title(cx, limit + 1));
+                if !settles_in_menu_bar(cx).await {
+                    cx.update(|cx| limit_title(cx, limit));
+                    return;
+                }
+                limit += 1;
             }
         })
     });
