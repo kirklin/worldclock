@@ -41,49 +41,53 @@
     position: absolute;
     top: 29px;
     right: 14px;
-    width: 300px;
-    padding: 6px;
-    border-radius: 11px;
-    background: rgba(30, 30, 30, 0.58);
+    width: 340px;
+    padding: 8px;
+    border-radius: 14px;
+    background: rgba(30, 30, 30, 0.62);
     backdrop-filter: blur(40px) saturate(1.6);
     box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.22), 0 18px 40px rgba(0, 0, 0, 0.45);
   }
-  .field {
-    height: 30px;
-    margin-bottom: 6px;
-    padding: 0 8px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    border-radius: 7px;
-    background: rgba(255, 255, 255, 0.08);
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.28);
-  }
-  .field svg { width: 13px; height: 13px; stroke: rgba(255, 255, 255, 0.55); }
+  .panel svg { stroke: rgba(255, 255, 255, 0.55); display: block; }
+  .top { height: 30px; margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+  .field { height: 30px; flex: 1; padding: 0 8px; display: flex; align-items: center; gap: 6px; border-radius: 7px; background: rgba(255, 255, 255, 0.08); font-size: 13px; color: rgba(255, 255, 255, 0.28); }
+  .field svg { width: 13px; height: 13px; }
+  .gear { width: 28px; display: flex; justify-content: center; }
+  .gear svg { width: 14px; height: 14px; }
   .section { height: 24px; padding: 0 8px; display: flex; align-items: center; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.55); }
-  .clock { height: 46px; padding: 0 6px 0 8px; display: flex; align-items: center; gap: 6px; border-radius: 8px; }
-  .check { width: 14px; display: flex; justify-content: center; }
-  .check svg { width: 12px; height: 12px; }
-  .clock .check svg { stroke: #0a84ff; }
-  .clock .name { flex: 1; }
-  .clock .name b { display: block; font-size: 13px; line-height: 17px; font-weight: 500; }
-  .clock .name small { display: block; font-size: 11px; line-height: 14px; color: rgba(255, 255, 255, 0.55); }
-  .clock .time { font-size: 24px; line-height: 28px; font-weight: 300; font-variant-numeric: tabular-nums; }
-  .clock .spacer { width: 18px; }
+  .clock { height: 60px; padding: 0 8px; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+  .line { display: flex; align-items: center; gap: 6px; }
+  .check { width: 14px; }
+  .check svg { width: 12px; height: 12px; stroke: #007aff; }
+  .name { flex: 1; }
+  .name b { display: block; font-size: 13px; line-height: 17px; font-weight: 500; }
+  .name small { display: block; font-size: 11px; line-height: 14px; color: rgba(255, 255, 255, 0.55); }
+  .time { font-size: 22px; line-height: 28px; font-variant-numeric: tabular-nums; }
+  .strip { position: relative; height: 6px; display: flex; gap: 1px; }
+  .strip i { border-radius: 1.5px; }
+  .strip .work { background: #007aff; }
+  .strip .awake { background: rgba(0, 122, 255, 0.42); }
+  .strip .night { background: rgba(255, 255, 255, 0.12); }
+  .strip .marker { position: absolute; top: -2.5px; width: 2px; height: 11px; margin-left: -1px; border-radius: 1px; background: rgba(255, 255, 255, 0.92); }
+  .strip .knob { position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; }
   .separator { height: 11px; padding: 0 8px; display: flex; align-items: center; }
   .separator i { display: block; width: 100%; height: 1px; background: rgba(255, 255, 255, 0.12); }
-  .row { height: 24px; padding: 0 8px; display: flex; align-items: center; gap: 6px; font-size: 13px; }
-  .row .check svg { stroke: rgba(255, 255, 255, 0.92); }
-  .row span { flex: 1; }
-  .row kbd { font: inherit; color: rgba(255, 255, 255, 0.28); }
+  .date { height: 28px; padding: 0 6px 0 8px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .date b { font-weight: 500; }
+  .date .day { display: flex; align-items: center; gap: 4px; color: rgba(255, 255, 255, 0.55); }
+  .date .copy { margin-left: auto; }
+  .date svg { width: 14px; height: 14px; }
+  .slider { height: 22px; padding: 8px 8px 0; }
+  .hours { position: relative; height: 14px; margin: 0 8px; font-size: 10px; line-height: 12px; color: rgba(255, 255, 255, 0.55); }
+  .hours span { position: absolute; width: 20px; margin-left: -10px; text-align: center; }
+  .info { height: 24px; padding: 0 8px; display: flex; align-items: center; font-size: 12px; color: rgba(255, 255, 255, 0.55); }
 </style>
 </head>
 <body>
 <div class="desktop">
   <div class="scale">
     <div class="menu-bar">
-      <div class="item open">东京 12:59</div>
+      <div class="item open">伦敦 01:00&nbsp;&nbsp;&nbsp;东京 10:00</div>
       <div class="item">
         <svg viewBox="0 0 16 16" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="1.3">
           <rect x="1.5" y="2.5" width="13" height="4.6" rx="2.3"/>
@@ -92,39 +96,47 @@
           <circle cx="12" cy="11.2" r="1.2" fill="#0a1c3d" stroke="none"/>
         </svg>
       </div>
-      <div class="item">11月10日 周二 22:59</div>
+      <div class="item">11月10日 周二 20:00</div>
     </div>
     <div class="panel">
-      <div class="field">
-        <svg viewBox="0 0 16 16" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="6.8" cy="6.8" r="4.6"/><path d="M10.3 10.3l3.7 3.7"/></svg>
-        搜索城市
+      <div class="top">
+        <div class="field"><svg viewBox="0 0 16 16"><circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke-width="1.6"/><path d="M10.3 10.3l3.7 3.7" fill="none" stroke-width="1.6" stroke-linecap="round"/></svg>搜索城市、国家或 UTC+8</div>
+        <div class="gear"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><circle cx="8" cy="8" r="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"/><path d="M12.25 9.76L13.64 10.33M9.76 12.25L10.33 13.64M6.24 12.25L5.67 13.64M3.75 9.76L2.36 10.33M3.75 6.24L2.36 5.67M6.24 3.75L5.67 2.36M9.76 3.75L10.33 2.36M12.25 6.24L13.64 5.67" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"/></svg></div>
       </div>
       <div class="section">在菜单栏显示</div>
       <div class="clock">
-        <div class="check"></div>
-        <div class="name"><b>洛杉矶</b><small>今天，-3 小时</small></div>
-        <div class="time">19:59</div>
-        <div class="spacer"></div>
+        <div class="line">
+          <div class="check"></div>
+          <div class="name"><b>洛杉矶</b><small>今天，−3 小时</small></div>
+          <div class="time">17:00</div>
+        </div>
+        <div class="strip"><i class="awake" style="flex:1"></i><i class="night" style="flex:9"></i><i class="awake" style="flex:2"></i><i class="work" style="flex:9"></i><i class="awake" style="flex:3"></i><i class="marker" style="left:83.33%"></i></div>
       </div>
       <div class="clock">
-        <div class="check"></div>
-        <div class="name"><b>伦敦</b><small>明天，+5 小时</small></div>
-        <div class="time">03:59</div>
-        <div class="spacer"></div>
+        <div class="line">
+          <div class="check"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6l3.1 3.4 6.5-7.6"/></svg></div>
+          <div class="name"><b>伦敦</b><small>明天，+5 小时</small></div>
+          <div class="time">01:00</div>
+        </div>
+        <div class="strip"><i class="night" style="flex:2"></i><i class="awake" style="flex:2"></i><i class="work" style="flex:9"></i><i class="awake" style="flex:4"></i><i class="night" style="flex:7"></i><i class="marker" style="left:83.33%"></i></div>
       </div>
       <div class="clock">
-        <div class="check"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6l3.1 3.4 6.5-7.6"/></svg></div>
-        <div class="name"><b>东京</b><small>明天，+14 小时</small></div>
-        <div class="time">12:59</div>
-        <div class="spacer"></div>
+        <div class="line">
+          <div class="check"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6l3.1 3.4 6.5-7.6"/></svg></div>
+          <div class="name"><b>东京</b><small>明天，+14 小时</small></div>
+          <div class="time">10:00</div>
+        </div>
+        <div class="strip"><i class="work" style="flex:4"></i><i class="awake" style="flex:4"></i><i class="night" style="flex:9"></i><i class="awake" style="flex:2"></i><i class="work" style="flex:5"></i><i class="marker" style="left:83.33%"></i></div>
       </div>
       <div class="separator"><i></i></div>
-      <div class="row"><div class="check"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6l3.1 3.4 6.5-7.6"/></svg></div><span>显示城市名称</span></div>
-      <div class="row"><div class="check"></div><span>显示星期</span></div>
-      <div class="row"><div class="check"></div><span>显示秒</span></div>
-      <div class="row"><div class="check"><svg viewBox="0 0 16 16" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6l3.1 3.4 6.5-7.6"/></svg></div><span>24 小时制</span></div>
-      <div class="separator"><i></i></div>
-      <div class="row"><div class="check"></div><span>退出世界时钟</span><kbd>⌘Q</kbd></div>
+      <div class="date">
+        <b>现在 20:00</b>
+        <div class="day"><svg viewBox="0 0 16 16"><path d="M9.8 3.8L5.6 8l4.2 4.2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>11月10日 周二<svg viewBox="0 0 16 16"><path d="M6.2 3.8L10.4 8l-4.2 4.2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg></div>
+        <div class="copy"><svg viewBox="0 0 16 16"><rect x="5.6" y="5.6" width="8" height="8" rx="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.4 3.4v-.1a1.7 1.7 0 0 0-1.7-1.7H4.1a1.7 1.7 0 0 0-1.7 1.7v4.6a1.7 1.7 0 0 0 1.7 1.7h.1" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" transform="translate(0 .8)"/></svg></div>
+      </div>
+      <div class="slider"><div class="strip"><i class="night" style="flex:7"></i><i class="awake" style="flex:2"></i><i class="work" style="flex:9"></i><i class="awake" style="flex:4"></i><i class="night" style="flex:2"></i><i class="knob" style="left:83.33%"></i></div></div>
+      <div class="hours"><span style="left:0%">0</span><span style="left:25%">6</span><span style="left:50%">12</span><span style="left:75%">18</span><span style="left:100%">24</span></div>
+      <div class="info">这一天没有共同的工作时间</div>
     </div>
   </div>
 </div>
