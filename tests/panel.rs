@@ -396,6 +396,38 @@ fn times_are_copied_as_text() {
     );
 }
 
+fn buttons_beside_the_date_stay_inside_the_panel() {
+    for (name, language) in [
+        ("buttons-chinese", Language::Chinese),
+        ("buttons-english", Language::English),
+    ] {
+        let mut settings = clocks();
+        settings.use_24_hour = false;
+        let mut screen = Screen::new(name, &settings, TUESDAY_NOON, language);
+        let panel = screen.open_panel();
+        let window = panel.into();
+        let track = screen.track(panel);
+        let row = f32::from(track.center().y) - 25.;
+        let copy = panel::WIDTH - panel::PADDING - 13.;
+        let late = track.left() + track.size.width * (22.75 / 24.);
+        screen.click(window, f32::from(late), f32::from(track.center().y));
+        for _ in 0..7 {
+            screen.keys(window, "cmd-right");
+            screen.click(window, copy, row);
+            let moment = screen
+                .cx
+                .update(|cx| panel.read(cx).unwrap().moment(cx));
+            assert_eq!(
+                screen.clipboard().unwrap(),
+                describe::share_text(HOME, &settings, language, moment)
+            );
+        }
+        screen.capture(window, "");
+        screen.click(window, copy - 34., row);
+        assert!(screen.is_live(panel));
+    }
+}
+
 fn shared_working_hours_can_be_picked() {
     let mut settings = clocks();
     settings.remove(0);
@@ -486,6 +518,10 @@ const TESTS: &[(&str, fn())] = &[
     ("clocks_can_be_renamed", clocks_can_be_renamed),
     ("clocks_can_be_reordered", clocks_can_be_reordered),
     ("times_are_copied_as_text", times_are_copied_as_text),
+    (
+        "buttons_beside_the_date_stay_inside_the_panel",
+        buttons_beside_the_date_stay_inside_the_panel,
+    ),
     ("shared_working_hours_can_be_picked", shared_working_hours_can_be_picked),
     ("coming_clock_change_is_announced", coming_clock_change_is_announced),
     ("many_clocks_scroll", many_clocks_scroll),

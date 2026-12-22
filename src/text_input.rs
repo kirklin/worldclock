@@ -32,6 +32,7 @@ actions!(
 );
 
 const CONTEXT: &str = "TextInput";
+const CURSOR_WIDTH: Pixels = px(1.5);
 const BLINK_INTERVAL: Duration = Duration::from_millis(530);
 
 pub fn bind_keys(cx: &mut App) {
@@ -582,12 +583,19 @@ impl Element for TextElement {
             .shape_line(display_text, font_size, &runs, None);
 
         let (selection, cursor) = if selected_range.is_empty() {
-            let cursor_position = line.x_for_index(cursor);
+            let cursor_position = if input.content.is_empty() {
+                -CURSOR_WIDTH
+            } else {
+                line.x_for_index(cursor) - CURSOR_WIDTH / 2.
+            };
             let quad = input.cursor_visible().then(|| {
                 fill(
                     Bounds::new(
-                        point(bounds.left() + cursor_position, bounds.top() + px(1.)),
-                        size(px(1.5), bounds.bottom() - bounds.top() - px(2.)),
+                        point(
+                            bounds.left() + cursor_position,
+                            bounds.top() + px(1.),
+                        ),
+                        size(CURSOR_WIDTH, bounds.bottom() - bounds.top() - px(2.)),
                     ),
                     theme.accent,
                 )
@@ -691,6 +699,7 @@ impl Render for TextInput {
             .on_mouse_up_out(MouseButton::Left, cx.listener(Self::on_mouse_up))
             .on_mouse_move(cx.listener(Self::on_mouse_move))
             .overflow_hidden()
+            .px(CURSOR_WIDTH)
             .child(TextElement { input: cx.entity() })
     }
 }

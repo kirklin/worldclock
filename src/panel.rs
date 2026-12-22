@@ -62,6 +62,7 @@ const EMPTY_HEIGHT: f32 = 60.;
 const STRIP_HEIGHT: f32 = 6.;
 const KNOB: f32 = 14.;
 const ROW_INSET: f32 = 8.;
+const CLOCK_BUTTON: f32 = 20.;
 const MAX_VISIBLE_CLOCKS: usize = 7;
 const MAX_VISIBLE_RESULTS: usize = 7;
 const MAX_RESULTS: usize = 40;
@@ -601,6 +602,7 @@ impl Panel {
                 Toggled::False
             })
             .size(px(14.))
+            .mr(px(2.))
             .flex_none()
             .flex()
             .items_center()
@@ -641,7 +643,6 @@ impl Panel {
         let actions = div()
             .flex()
             .flex_none()
-            .gap(px(2.))
             .when(!selected, |actions| {
                 actions
                     .opacity(0.)
@@ -656,7 +657,8 @@ impl Panel {
                     cx.stop_propagation();
                     this.start_rename(index, window, cx);
                 }),
-            ))
+            )
+            .size(px(CLOCK_BUTTON)))
             .child(icon_button(
                 ElementId::NamedInteger("remove".into(), index as u64),
                 assets::CLOSE,
@@ -666,7 +668,8 @@ impl Panel {
                     cx.stop_propagation();
                     this.remove(index, window, cx);
                 }),
-            ));
+            )
+            .size(px(CLOCK_BUTTON)));
 
         div()
             .id(ElementId::NamedInteger("clock".into(), index as u64))
@@ -704,7 +707,7 @@ impl Panel {
                 div()
                     .flex()
                     .items_center()
-                    .gap(px(6.))
+                    .gap(px(4.))
                     .child(check)
                     .child(
                         div()
@@ -858,12 +861,16 @@ impl Panel {
             )
             .child(div().flex_1())
             .when(!self.is_live(), |row| {
-                row.child(text_button(
-                    "back-to-now",
-                    strings.back_to_now,
-                    theme,
-                    cx.listener(|this, _, _, cx| this.pick(None, cx)),
-                ))
+                row.child(
+                    text_button(
+                        "back-to-now",
+                        strings.now,
+                        theme,
+                        cx.listener(|this, _, _, cx| this.pick(None, cx)),
+                    )
+                    .aria_label(strings.back_to_now)
+                    .tooltip(Tooltip::build(strings.back_to_now)),
+                )
             })
             .child(
                 icon_button(
